@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Team Task Manager</title>
+<style>body{font-family:Arial;max-width:900px;margin:20px auto;padding:0 12px}input,select,button,textarea{margin:4px 0;padding:8px}section{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:8px}.row{display:flex;gap:8px;flex-wrap:wrap}pre{background:#111;color:#0f0;padding:8px;max-height:220px;overflow:auto}</style></head>
+<body>
+<h1>Team Task Manager</h1>
+<p>Simple frontend for the REST API.</p>
+<section><h3>Auth</h3><div class="row"><input id="name" placeholder="name"><input id="email" placeholder="email"><input id="password" type="password" placeholder="password"><select id="role"><option value="member">member</option><option value="admin">admin</option></select><button onclick="signup()">Signup</button><button onclick="login()">Login</button></div></section>
+<section><h3>Projects (admin create)</h3><input id="pname" placeholder="project name"><input id="pdesc" placeholder="description"><button onclick="createProject()">Create</button><button onclick="listProjects()">List</button></section>
+<section><h3>Project Member (admin)</h3><input id="pmProject" placeholder="project_id"><input id="pmUser" placeholder="user_id"><button onclick="addMember()">Add member</button></section>
+<section><h3>Tasks</h3><div class="row"><input id="tProject" placeholder="project_id"><input id="ttitle" placeholder="title"><input id="tassignee" placeholder="assigned_to(optional)"><input id="tdue" placeholder="due_date YYYY-MM-DD"><select id="tstatus"><option>todo</option><option>in_progress</option><option>done</option></select><button onclick="createTask()">Create Task</button><button onclick="listTasks()">List Tasks</button></div></section>
+<section><h3>Dashboard</h3><button onclick="dashboard()">Load Dashboard</button></section>
+<h3>Output</h3><pre id="out"></pre>
+<script>
+let token='';
+const out=(x)=>document.getElementById('out').textContent=JSON.stringify(x,null,2);
+async function req(path,method='GET',body){const r=await fetch(path,{method,headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); const j=await r.json(); out({status:r.status,data:j}); if(j.token) token=j.token;}
+function signup(){req('/api/auth/signup','POST',{name:name.value,email:email.value,password:password.value,role:role.value})}
+function login(){req('/api/auth/login','POST',{email:email.value,password:password.value})}
+function createProject(){req('/api/projects','POST',{name:pname.value,description:pdesc.value})}
+function listProjects(){req('/api/projects')}
+function addMember(){req('/api/project-members','POST',{project_id:Number(pmProject.value),user_id:Number(pmUser.value)})}
+function createTask(){req('/api/tasks','POST',{project_id:Number(tProject.value),title:ttitle.value,assigned_to:tassignee.value?Number(tassignee.value):null,due_date:tdue.value||null,status:tstatus.value})}
+function listTasks(){req('/api/tasks?project_id='+encodeURIComponent(tProject.value||''))}
+function dashboard(){req('/api/dashboard')}
+</script>
+</body></html>
